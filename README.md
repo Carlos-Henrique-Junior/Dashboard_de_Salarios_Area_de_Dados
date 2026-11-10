@@ -1,5 +1,7 @@
 # Dashboard de Salários na Área de Dados & Pipeline Serverless AWS
 
+[![CI](https://github.com/LEMOSTECHIT/Dashboard_de_Salarios_Area_de_Dados/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LEMOSTECHIT/Dashboard_de_Salarios_Area_de_Dados/actions/workflows/ci.yml)
+
 Análise da remuneração no mercado de dados (133 mil registros brutos, 2020–2025) com duas
 camadas de engenharia: um **pipeline Bronze → Silver** que trata e publica os dados, e um
 **dashboard Streamlit** que consome a camada tratada. A mesma Silver é consultável em SQL
@@ -191,6 +193,12 @@ passo manual entre o merge e o dashboard servindo o dado tratado.
 O CI (`.github/workflows/ci.yml`) roda `ruff check`, o pipeline e `pytest` em cada push para
 `main`. O pipeline roda **antes** dos testes de propósito: o app prefere a Silver, e sem ela o
 teste que exige o número tratado falharia em vez de passar silenciosamente.
+
+**Deploy não é automático.** O webhook do GitHub aponta para o EasyPanel em `:3000`, que não é
+alcançável de fora (entrega retorna 502) — o painel escuta na rede local e a URL registrada não
+roteia. Expor o painel na internet para ganhar auto-deploy trocaria um clique por superfície de
+ataque, já que a única credencial do hook é o token na URL. O deploy é disparado pelo painel,
+e o merge em `main` não publica nada sozinho.
 
 ## Dados e licença
 
