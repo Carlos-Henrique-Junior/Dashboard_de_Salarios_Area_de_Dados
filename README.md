@@ -203,7 +203,9 @@ e o merge em `main` não publica nada sozinho.
 ## Dados e licença
 
 A base vem de material de imersão (FIAP + Alura) e o repositório de origem **não declara
-licença**. Redistribuir o CSV é uma decisão em aberto, não um detalhe: até que a origem seja
-confirmada e atribuída — ou a base substituída por uma de licença explícita — este projeto
-não deve ser publicado como demonstração pública. A camada de tratamento é independente do
-arquivo: trocar o CSV e ajustar o contrato basta para usar outra fonte.
+licença**. Isso é uma decisão em aberto, não um detalhe: hoje o demo está público em
+<https://salarios.lemostech.dev.br>, servindo esse CSV.
+
+Se a origem não puder ser confirmada e atribuída — ou a base trocada por uma de licença
+explícita — o caminho conservador é tirar o demo do ar. A camada de tratamento é independente
+do arquivo: trocar o CSV e ajustar o contrato basta para usar outra fonte.
