@@ -7,6 +7,9 @@ pelo Amazon Athena, com o schema versionado no repositório.
 
 O ponto do projeto não é o gráfico: é **o que acontece entre o CSV cru e o número na tela**.
 
+**No ar:** <https://salarios.lemostech.dev.br> — build automático a partir de `main`, com o
+pipeline rodando dentro da imagem.
+
 ```
 dados-imersao-final.csv (Bronze, 10,2 MiB)
         │
@@ -176,10 +179,18 @@ Dockerfile                  build roda o pipeline; a imagem sobe com a Silver pr
   permissões IAM por código é o próximo passo para o pipeline ser reproduzível do zero.
 - **Orquestração:** não há gatilho (EventBridge + Lambda) nem agendamento; o pipeline roda
   manualmente.
-- **CI:** `pytest` e `ruff` rodam localmente, sem GitHub Actions.
-- **Deploy público:** existe um serviço no EasyPanel (`pessoal_salarios-dashboard`, 1/1 healthy),
-  mas sem regra de roteamento — não há URL pública. A imagem em execução foi construída antes
-  desta camada de tratamento.
+- **Nuvem não provisionada:** o DDL e o CTAS estão versionados, mas nenhuma conta AWS foi usada
+  ainda — o caminho Athena está documentado, não executado.
+
+## Deploy
+
+Build e execução no EasyPanel (`pessoal/salarios-dashboard`), a partir de `main`. O Dockerfile
+roda `python -m pipeline` durante a build, então a imagem sobe com a Silver pronta — não existe
+passo manual entre o merge e o dashboard servindo o dado tratado.
+
+O CI (`.github/workflows/ci.yml`) roda `ruff check`, o pipeline e `pytest` em cada push para
+`main`. O pipeline roda **antes** dos testes de propósito: o app prefere a Silver, e sem ela o
+teste que exige o número tratado falharia em vez de passar silenciosamente.
 
 ## Dados e licença
 
