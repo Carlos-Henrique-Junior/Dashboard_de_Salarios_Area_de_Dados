@@ -8,3 +8,11 @@ venv/
 
 # artefatos gerados pelo pipeline (python -m pipeline)
 data/
+
+# terraform: estado, plugins e variáveis locais nunca vão para o repositório
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+crash.log
+.terraform.lock.hcl.bak

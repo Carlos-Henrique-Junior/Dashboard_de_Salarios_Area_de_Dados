@@ -88,13 +88,19 @@ se alguém afrouxar uma regra, o teste acusa.
 
 ## Pipeline na AWS
 
-Nada de clique no console: o schema é DDL versionado em [`infra/athena/`](infra/athena).
+Nada de clique no console. A stack é Terraform em [`infra/terraform/`](infra/terraform): bucket
+com bloqueio público/TLS-only/SSE-S3, as duas tabelas no Glue Catalog, workgroup com teto de
+bytes por query e um papel de leitura com escopo fechado. `terraform validate` passa; **nenhuma
+conta AWS foi usada ainda**, então nada foi aplicado.
 
-| Passo | Arquivo | O que faz |
+| Passo | Caminho | O que faz |
 |---|---|---|
-| 1 | [`00_bronze_ddl.sql`](infra/athena/00_bronze_ddl.sql) | Tabela externa sobre o CSV no S3, schema declarado |
-| 2 | [`02_silver_ctas.sql`](infra/athena/02_silver_ctas.sql) | CTAS para Parquet particionado por `ano`, mesma política do pipeline local |
-| 3 | [`03_consultas.sql`](infra/athena/03_consultas.sql) | Consultas do dashboard e sanidade de contagem |
+| 1 | `terraform apply` | bucket, catálogo, workgroup, IAM |
+| 2 | [`aplicar_silver.sh`](infra/terraform/aplicar_silver.sh) | CTAS de CSV para Parquet particionado, espera o estado e imprime a contagem |
+| 3 | [`03_consultas.sql`](infra/athena/03_consultas.sql) | consultas do dashboard e sanidade de contagem |
+
+O caminho manual, sem Terraform, continua em [`infra/athena/`](infra/athena) — os dois precisam
+dizer a mesma coisa, e hoje dizem.
 
 **Por que DDL em vez de só Glue Crawler:** o crawler reescreve a tabela a cada execução e o
 schema deixa de ser versionado — o que quebra reprodução e revisão. Ele continua útil como
@@ -171,18 +177,18 @@ afetam o mapa.
 app.py                      dashboard Streamlit
 pipeline/                   contrato · ingestão · tratamento · parquet · métricas · CLI
 tests/                      contrato, dedupe, parquet, métricas, ponta a ponta
-infra/athena/               DDL, CTAS e consultas
+infra/terraform/            bucket, catálogo, workgroup e IAM
+infra/athena/               DDL, CTAS e consultas (caminho manual)
 Dockerfile                  build roda o pipeline; a imagem sobe com a Silver pronta
 ```
 
 ## O que ainda não existe
 
-- **IaC (Terraform/CDK):** hoje a AWS é documentada em DDL; provisionar bucket, workgroup e
-  permissões IAM por código é o próximo passo para o pipeline ser reproduzível do zero.
-- **Orquestração:** não há gatilho (EventBridge + Lambda) nem agendamento; o pipeline roda
-  manualmente.
-- **Nuvem não provisionada:** o DDL e o CTAS estão versionados, mas nenhuma conta AWS foi usada
-  ainda — o caminho Athena está documentado, não executado.
+- **Nuvem não aplicada:** o Terraform está escrito e validado, mas exige conta AWS com billing
+  ativo e credencial configurada — nada foi criado. Enquanto isso, o número de 64.279 é o que o
+  pipeline local produz; a paridade com o Athena é a primeira coisa a conferir no apply.
+- **Orquestração:** não há gatilho (EventBridge + Lambda) nem agendamento; tanto o pipeline
+  local quanto o CTAS rodam quando alguém manda.
 
 ## Deploy
 

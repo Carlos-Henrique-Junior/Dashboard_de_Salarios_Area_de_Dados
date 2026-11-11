@@ -1,5 +1,9 @@
 -- Camada Bronze: CSV cru no S3, schema declarado (não inferido por crawler).
 --
+-- A fonte de verdade do catálogo é o Terraform (infra/terraform/catalog.tf):
+-- este arquivo é o caminho manual, para quando não se quer (ou não se pode)
+-- aplicar a stack. Os dois precisam dizer a mesma coisa.
+--
 -- Por que DDL e não só o Glue Crawler: o crawler reescreve a tabela a cada
 -- execução e o schema deixa de ser versionado. Ele continua útil como
 -- descoberta — rode uma vez, confira contra este arquivo e commite a diferença.
