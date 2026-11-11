@@ -44,7 +44,7 @@ O `aws` CLI está em `~/.local/bin/aws` (v2.40.0) e o Terraform em
 cd infra/terraform
 cp terraform.tfvars.example terraform.tfvars   # ajuste se quiser
 terraform init
-terraform plan            # confira: ~9 recursos, nenhum destroy
+terraform plan            # confira: 14 recursos a criar, nenhum destroy
 terraform apply
 ```
 
