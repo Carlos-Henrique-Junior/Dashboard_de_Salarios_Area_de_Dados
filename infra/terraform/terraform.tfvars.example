@@ -1,0 +1,11 @@
+# Copie para terraform.tfvars e ajuste. O arquivo .tfvars é ignorado pelo git.
+aws_region = "us-east-1"
+projeto    = "salarios"
+
+# Vazio = <projeto>-data-lake-<account_id>. Nome de bucket é global.
+bucket_name = ""
+
+# 10485760 = 10 MB, o piso de cobrança do Athena.
+bytes_scanned_cutoff = 10485760
+
+enviar_csv = true
